@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Algebraica Avanzada</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 1.2em;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .operator-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        .operator-btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #e1e5e9;
+        }
+
+        .operator-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .operator-btn.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .result-section {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #e1e5e9;
+        }
+
+        .result-section h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .result-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rules-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .rules-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .rules-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .rules-list li {
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 0.95em;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .rules-list li:before {
+            content: "•";
+            color: #667eea;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .calculator-container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .operator-selector {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="header">
+            <h1>🧮 Calculadora Algebraica</h1>
+            <p>Operaciones con elementos especiales: 0, 1, A, B, C</p>
+        </div>
+
+        <div class="input-group">
+            <label for="op1">Primer Operando</label>
+            <input type="text" id="op1" class="input-field" maxlength="1" placeholder="0, 1, A, B, C" />
+        </div>
+
+        <div class="input-group">
+            <label for="op2">Segundo Operando</label>
+            <input type="text" id="op2" class="input-field" maxlength="1" placeholder="0, 1, A, B, C" />
+        </div>
+
+        <div class="operator-selector">
+            <button class="operator-btn active" data-operator="multiply">×</button>
+            <button class="operator-btn" data-operator="add">+</button>
+            <button class="operator-btn" data-operator="subtract">−</button>
+        </div>
+
+        <button class="calculate-btn" onclick="calculate()">Calcular Resultado</button>
+
+        <div class="result-section">
+            <h3>Resultado de la Operación</h3>
+            <div class="result-value" id="result">-</div>
+        </div>
+
+        <div class="rules-section">
+            <h4>📚 Reglas de la Calculadora</h4>
+            <ul class="rules-list">
+                <li><strong>Multiplicación:</strong> 0 es absorbente, 1 es neutro, C×C=0</li>
+                <li><strong>Suma:</strong> 1 es absorbente, 0 es neutro</li>
+                <li><strong>Resta:</strong> A-A=0, B-B=0, C-C=0</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Tablas para las operaciones algebraicas
+        const multiplicationTable = {
+            '1': {'1':'1', '0':'0', 'A':'A', 'B':'B', 'C':'C'},
+            '0': {'1':'0', '0':'0', 'A':'0', 'B':'0', 'C':'0'},
+            'A': {'1':'A', '0':'0', 'A':'A', 'B':'A', 'C':'A'},
+            'B': {'1':'B', '0':'0', 'A':'A', 'B':'B', 'C':'B'},
+            'C': {'1':'C', '0':'0', 'A':'A', 'B':'B', 'C':'0'}
+        };
+
+        const additionTable = {
+            '1': {'1':'1', '0':'1', 'A':'1', 'B':'1', 'C':'1'},
+            '0': {'1':'1', '0':'0', 'A':'A', 'B':'B', 'C':'C'},
+            'A': {'1':'1', '0':'A', 'A':'A', 'B':'A', 'C':'A'},
+            'B': {'1':'1', '0':'B', 'A':'A', 'B':'B', 'C':'B'},
+            'C': {'1':'1', '0':'C', 'A':'A', 'B':'B', 'C':'C'}
+        };
+
+        const subtractionTable = {
+            '1': {'1':'0', '0':'1', 'A':'0', 'B':'0', 'C':'0'},
+            '0': {'1':'0', '0':'0', 'A':'A', 'B':'B', 'C':'C'},
+            'A': {'1':'0', '0':'A', 'A':'0', 'B':'B', 'C':'C'},
+            'B': {'1':'0', '0':'B', 'A':'B', 'B':'0', 'C':'0'},
+            'C': {'1':'0', '0':'C', 'A':'A', 'B':'B', 'C':'0'}
+        };
+
+        let currentOperator = 'multiply';
+
+        // Configurar selector de operadores
+        document.querySelectorAll('.operator-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.operator-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentOperator = this.dataset.operator;
+            });
+        });
+
+        // Validar entrada en tiempo real
+        document.getElementById('op1').addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+            validateInput(this);
+        });
+
+        document.getElementById('op2').addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+            validateInput(this);
+        });
+
+        function validateInput(input) {
+            const validOperands = ['0', '1', 'A', 'B', 'C'];
+            const value = input.value;
+            
+            if (value && !validOperands.includes(value)) {
+                input.style.borderColor = '#e74c3c';
+                input.style.background = '#fdf2f2';
+            } else {
+                input.style.borderColor = '#e1e5e9';
+                input.style.background = '#f8f9fa';
+            }
+        }
+
+        function calculate() {
+            const op1 = document.getElementById('op1').value.toUpperCase();
+            const op2 = document.getElementById('op2').value.toUpperCase();
+            const validOperands = ['0', '1', 'A', 'B', 'C'];
+            const resultElement = document.getElementById('result');
+
+            // Validar operandos
+            if (!op1 || !op2) {
+                resultElement.innerHTML = '<span class="error">❌ Ingresa ambos operandos</span>';
+                return;
+            }
+
+            if (!validOperands.includes(op1) || !validOperands.includes(op2)) {
+                resultElement.innerHTML = '<span class="error">❌ Operandos inválidos</span>';
+                return;
+            }
+
+            let result;
+            let operationSymbol = '';
+
+            // Realizar cálculo según el operador seleccionado
+            switch (currentOperator) {
+                case 'multiply':
+                    result = multiplicationTable[op1][op2];
+                    operationSymbol = '×';
+                    break;
+                case 'add':
+                    result = additionTable[op1][op2];
+                    operationSymbol = '+';
+                    break;
+                case 'subtract':
+                    result = subtractionTable[op1][op2];
+                    operationSymbol = '−';
+                    break;
+                default:
+                    resultElement.innerHTML = '<span class="error">❌ Operación inválida</span>';
+                    return;
+            }
+
+            // Mostrar resultado con formato atractivo
+            resultElement.innerHTML = `
+                <span class="success">
+                    ${op1} ${operationSymbol} ${op2} = <strong>${result}</strong>
+                </span>
+            `;
+
+            // Efecto visual de éxito
+            resultElement.style.transform = 'scale(1.05)';
+            setTimeout(() => {
+                resultElement.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        // Permitir cálculo con Enter
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculate();
+            }
+        });
+
+        // Limpiar campos al cargar
+        window.addEventListener('load', function() {
+            document.getElementById('op1').value = '';
+            document.getElementById('op2').value = '';
+            document.getElementById('result').textContent = '-';
+        });
+    </script>
+</body>
+</html>
